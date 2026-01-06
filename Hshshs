@@ -1,0 +1,56 @@
+local ui = require("elerium_ui")
+local engine = require("elerium_engine")
+local render = require("elerium_render")
+local input = require("elerium_input")
+
+local script_data = {
+    name = "Elerium GitHub Distribution",
+    version = "1.0.4",
+    author = "GitHubUser"
+}
+
+local menu = {
+    main_group = ui.create_group("Elerium Script Settings"),
+    master_switch = ui.add_checkbox("main_group", "Enable Script Logic"),
+    feature_mode = ui.add_combo("main_group", "Operation Mode", {"Standard", "Aggressive", "Passive"}),
+    visual_toggle = ui.add_checkbox("main_group", "Enable Visual Overlays"),
+    accent_color = ui.add_colorpicker("main_group", "Interface Color", 0, 120, 255, 255),
+    sensitivity = ui.add_slider("main_group", "Response Delay", 0, 100, 15)
+}
+
+local function handle_logic()
+    if not ui.get(menu.master_switch) then
+        return
+    end
+
+    local mode = ui.get(menu.feature_mode)
+    local delay = ui.get(menu.sensitivity)
+
+    if mode == 0 then
+        engine.set_tick_rate(64)
+    elseif mode == 1 then
+        engine.set_tick_rate(128)
+    else
+        engine.set_tick_rate(32)
+    end
+end
+
+local function handle_rendering()
+    if not ui.get(menu.master_switch) or not ui.get(menu.visual_toggle) then
+        return
+    end
+
+    local screen = render.get_screen_size()
+    local color = ui.get(menu.accent_color)
+    
+    render.draw_text(20, 20, color, script_data.name .. " | " .. script_data.version)
+    render.draw_rect_outline(15, 15, 200, 30, color, 1)
+end
+
+local function on_shutdown()
+    engine.set_tick_rate(64)
+end
+
+engine.register_callback("on_paint", handle_rendering)
+engine.register_callback("on_tick", handle_logic)
+engine.register_callback("on_unload", on_shutdown)
